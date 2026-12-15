@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSDLC Simple Secure Software Development Life Cycle</title>
+<meta name="claude:search" content="SSDLC, guia prático e bilíngue (português e inglês) de AppSec e DevSecOps organizado pelas fases do ciclo de desenvolvimento: planejar, codar, PR, build, deploy e produção. Cada fase diz o que fazer, onde e quando rodar e a armadilha comum, com filtro de maturidade, atalho por problema, triagem de falso positivo, snippets de CI copiáveis e modo claro ou escuro. Visual limpo em alumínio com régua horizontal de fases e ponteiro laranja.">
+<meta name="description" content="Guia prático de AppSec e DevSecOps por fase do SDLC. O que fazer, onde rodar SAST, SCA, DAST e secret scanning, armadilhas comuns, triagem de falso positivo e snippets prontos. Mapeado no OWASP SAMM.">
+<meta name="keywords" content="SSDLC, Secure SDLC, AppSec, DevSecOps, SAST, DAST, SCA, secret scanning, OWASP SAMM, falso positivo, threat modeling, segurança de aplicações">
+<meta name="author" content="cassiodeveloper">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#e9eaec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://cassiodeveloper.com.br/SSDLC/">
+<link rel="alternate" hreflang="pt-BR" href="https://cassiodeveloper.com.br/SSDLC/">
+<link rel="alternate" hreflang="en-US" href="https://cassiodeveloper.com.br/SSDLC/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://cassiodeveloper.com.br/SSDLC/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141517'/%3E%3Cpath d='M5 17h22' stroke='%23e9eaec' stroke-width='2'/%3E%3Ccircle cx='20' cy='17' r='5' fill='%23ff4f00'/%3E%3C/svg%3E">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="cassiodeveloper.com.br">
+<meta property="og:url" content="https://cassiodeveloper.com.br/SSDLC/">
+<meta property="og:title" content="SSDLC Simple Secure Software Development Life Cycle">
+<meta property="og:description" content="AppSec por fase, sem textão: o que fazer, onde rodar e onde todo mundo tropeça. SAST, SCA, DAST, segredos, triagem e snippets prontos.">
+<meta property="og:image" content="https://cassiodeveloper.com.br/SSDLC/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SSDLC: régua com as 6 fases do desenvolvimento seguro">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SSDLC Simple Secure Software Development Life Cycle">
+<meta name="twitter:description" content="AppSec por fase, sem textão: o que fazer, onde rodar e onde todo mundo tropeça.">
+<meta name="twitter:image" content="https://cassiodeveloper.com.br/SSDLC/og.png">
+
+<script type="application/ld+json">
+{
+ "@context":"https://schema.org",
+ "@type":"WebPage",
+ "name":"SSDLC Simple Secure Software Development Life Cycle",
+ "url":"https://cassiodeveloper.com.br/SSDLC/",
+ "description":"Guia prático de AppSec e DevSecOps por fase do SDLC, mapeado no OWASP SAMM.",
+ "inLanguage":["pt-BR","en-US"],
+ "image":"https://cassiodeveloper.com.br/SSDLC/og.png",
+ "author":{"@type":"Person","name":"cassiodeveloper","url":"https://cassiodeveloper.com.br/"},
+ "about":["Application Security","DevSecOps","Secure Software Development Life Cycle","SAST","DAST","SCA"],
+ "isBasedOn":"https://owaspsamm.org/model/"
+}
+</script>
+
+<script>
+window.SSDLC_GA_ID='G-NL5R9VPGV9';
+(function(id){
+ if(!/^G-[A-Z0-9]+$/.test(id)||id==='G-NL5R9VPGV9')return;
+ var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);
+ window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+ gtag('js',new Date());gtag('config',id,{anonymize_ip:true});
+})(window.SSDLC_GA_ID);
+</script>
+
+<script>
+/* tema antes da pintura, sem piscar */
+try{var t=localStorage.getItem('ssdlc-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#0b0b0c,#f1f2f4);--mute:light-dark(#5b5f66,#9aa0a8);--line:light-dark(#c9ccd1,#2e3136);--acc:#ff4f00;--accs:light-dark(#fff1ea,#2a1a12);--code:light-dark(#f4f5f6,#101113)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:500;font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}
+h1 small{display:block;font-size:clamp(16px,1.8vw,20px);font-weight:400;color:var(--mute);letter-spacing:0;margin-top:8px;line-height:1.3}
+h2{font-weight:500;font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px}
+h3{font-weight:600;font-size:18px;margin:0}
+p{margin:0}
+.lede{color:var(--mute);max-width:60ch;font-size:17px;margin-top:14px}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px;padding-bottom:0}
+.brand{font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.brand i{width:12px;height:12px;border-radius:50%;background:var(--acc);display:inline-block}
+.tools{display:flex;gap:8px}
+.pill{display:flex;border:1px solid var(--line);border-radius:99px;background:var(--card);padding:3px}
+.pill button{border:0;background:none;border-radius:99px;min-height:38px;min-width:44px;padding:0 12px;cursor:pointer;font-size:14px;font-weight:500}
+.pill button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.icon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center}
+.icon svg{width:20px;height:20px}
+.icon .sun{display:none}
+:root[data-theme=dark] .icon .sun{display:block}:root[data-theme=dark] .icon .moon{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .icon .sun{display:block}:root:not([data-theme=light]) .icon .moon{display:none}}
+
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 40px;align-items:end}
+.ctl{display:grid;gap:14px}
+.ctl label{font-size:14px;color:var(--mute);display:block;margin-bottom:6px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+select{width:100%;min-height:48px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;cursor:pointer}
+
+.scale{position:relative;margin-top:clamp(28px,4vw,48px);padding-top:8px}
+.rail{position:absolute;left:0;right:0;top:38px;height:2px;background:var(--ink)}
+.ticks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative}
+.tk{background:none;border:0;cursor:pointer;padding:0 4px 8px;text-align:center;display:grid;justify-items:center;gap:8px;min-height:44px}
+.tk .n{font-size:13px;color:var(--mute);height:18px}
+.tk .d{width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--ink);margin-top:5px}
+.tk .l{font-weight:500;font-size:clamp(14px,1.8vw,18px)}
+.tk[aria-selected=true] .d{background:var(--acc);border-color:var(--acc);transform:scale(1.5)}
+.tk[aria-selected=true] .l{color:var(--acc)}
+.tk .c{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.tk .d{transition:transform .15s}}
+
+.phase{background:var(--card);border-top:1px solid var(--line)}
+.ph-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;align-items:baseline;margin-bottom:24px}
+.ph-h p{color:var(--mute)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.it{border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:14px;align-content:start;background:var(--card)}
+.it.hl{border-color:var(--acc);box-shadow:0 0 0 3px var(--accs)}
+.it-h{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.lv{font-size:13px;color:var(--mute);white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.do{font-size:17px;font-weight:500;line-height:1.4}
+.do b{color:var(--acc);font-weight:600}
+dl{margin:0;display:grid;gap:10px}
+dt{font-size:13px;color:var(--mute)}
+dd{margin:0}
+dd.trap{background:var(--accs);border-radius:8px;padding:8px 10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px}
+.lnk{background:none;border:0;padding:10px 0;cursor:pointer;color:var(--mute);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;min-height:44px}
+.lnk:hover{color:var(--ink);text-decoration-color:var(--acc)}
+.more{display:none;border-top:1px dashed var(--line);padding-top:12px;font-size:14px;gap:8px}
+.more.on{display:grid}
+.more ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.more .k{color:var(--mute)}
+.snip{display:none;gap:8px}
+.snip.on{display:grid}
+.snip-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute)}
+.cp{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:36px;font-size:14px}
+pre{margin:0;background:var(--code);border-radius:10px;padding:12px 14px;font:13px/1.5 "Geist Mono",ui-monospace,monospace;overflow-x:auto}
+.hidden-note{margin-top:18px;color:var(--mute);font-size:14px}
+
+.tri{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px 48px;align-items:start}
+.qs{display:grid;gap:10px}
+.q{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 16px}
+.q .seg{flex:none;border:0;padding:0;background:none}
+.q .seg button{min-width:64px;border:1px solid var(--line)}
+.verdict{margin-top:6px;border-radius:12px;padding:16px;background:var(--ink);color:var(--bg);font-weight:500}
+.verdict.go{background:var(--acc);color:#fff}
+.tri .tip{color:var(--mute);margin-top:12px;font-size:15px}
+
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+@media(max-width:760px){.top,.tri{grid-template-columns:minmax(0,1fr)}.tk .c{display:none}}
+@media(max-width:480px){.tk .l{font-size:12px}.tk{padding-inline:0}.brand span{display:none}}
+</style>
+</head>
+<body>
+
+<div class="band bar">
+ <div class="brand"><i aria-hidden="true"></i>SSDLC</div>
+ <div class="tools">
+  <div class="pill" role="group" aria-label="Idioma / Language">
+   <button type="button" data-lang="pt" lang="pt-BR">PT</button>
+   <button type="button" data-lang="en" lang="en-US">EN</button>
+  </div>
+  <button type="button" class="icon" id="theme" aria-label="Alternar tema">
+   <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+   <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+ </div>
+</div>
+
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <h1>SSDLC<small>Simple Secure Software Development Life Cycle</small></h1>
+   <p class="lede" data-i="lede">O básico de segurança em cada etapa do desenvolvimento. Escolha a fase, veja o que fazer, onde rodar e onde todo mundo tropeça.</p>
+  </div>
+  <div class="ctl">
+   <div>
+    <label id="lvl-l" data-i="lvlL">Meu time está</label>
+    <div class="seg" id="lvl" role="group" aria-labelledby="lvl-l">
+     <button type="button" data-v="1"></button>
+     <button type="button" data-v="2"></button>
+     <button type="button" data-v="3"></button>
+    </div>
+   </div>
+   <div>
+    <label for="lost" data-i="lostL">Tô perdido aqui</label>
+    <select id="lost"></select>
+   </div>
+  </div>
+ </div>
+ <div class="wrap scale">
+  <div class="rail" aria-hidden="true"></div>
+  <div class="ticks" id="ticks" role="tablist"></div>
+ </div>
+</header>
+
+<main>
+ <section class="band phase" id="phase" role="tabpanel">
+  <div class="wrap">
+   <div class="ph-h"><h2 id="ph-t"></h2><p id="ph-s"></p></div>
+   <div class="items" id="items"></div>
+   <p class="hidden-note" id="hid"></p>
+   <noscript><p>SSDLC: guia de AppSec por fase do SDLC (Planejar, Codar, PR, Build/CI, Deploy, Produção). Ative o JavaScript para navegar.</p></noscript>
+  </div>
+ </section>
+
+ <section class="band" id="triagem">
+  <div class="wrap tri">
+   <div>
+    <h2 data-i="triT">Triagem em 1 minuto</h2>
+    <p class="lede" data-i="triS">Achado de SAST, SCA ou DAST na mão? Quatro perguntas decidem se é para corrigir agora ou se é ruído.</p>
+    <p class="tip" data-i="triTip">Mesmo falso positivo apareceu 3 vezes? Ajuste ou desligue a regra. Quem paga pelo ruído não pode ser o dev.</p>
+   </div>
+   <div>
+    <div class="qs" id="qs"></div>
+    <div class="verdict" id="vd" aria-live="polite"></div>
+   </div>
+  </div>
+ </section>
+</main>
+
+<footer class="band">
+ <div class="wrap">
+  <span data-i="foot1" data-html>Práticas mapeadas no <a href="https://owaspsamm.org/model/">OWASP SAMM</a>. Ferramentas open source prontas no <a href="https://mariaappsec.com/openscan/">Open Scan Pack</a>.</span>
+  <span data-i="foot2">Snippets são ponto de partida: fixe versões por SHA antes de usar.</span>
+ </div>
+</footer>
+
+<!-- snippets: id em PT, id-en em inglês -->
+<script type="text/plain" id="s-req">Critérios de aceite de segurança
+- [ ] Entrada do usuário validada no servidor (tipo, tamanho, formato)
+- [ ] Ação exige autenticação e checa se ESTE usuário pode mexer NESTE recurso
+- [ ] Dado sensível não aparece em log, URL nem mensagem de erro</script>
+<script type="text/plain" id="s-req-en">Security acceptance criteria
+- [ ] User input validated on the server (type, size, format)
+- [ ] Action requires authentication and checks THIS user can touch THIS resource
+- [ ] Sensitive data never shows up in logs, URLs or error messages</script>
+<script type="text/plain" id="s-tm">Threat modeling em 30 min
+1. O que estamos construindo? (desenho rápido: quem chama quem, onde entra dado externo)
+2. O que pode dar errado? (passe o STRIDE em cada seta que cruza fronteira)
+3. O que vamos fazer sobre isso? (vira história no backlog, com dono)
+4. Fizemos um bom trabalho? (revisar no PR da feature)</script>
+<script type="text/plain" id="s-tm-en">Threat modeling in 30 min
+1. What are we building? (quick sketch: who calls whom, where external data enters)
+2. What can go wrong? (run STRIDE on every arrow that crosses a boundary)
+3. What are we going to do about it? (becomes a backlog story with an owner)
+4. Did we do a good job? (review it in the feature PR)</script>
+<script type="text/plain" id="s-gl"># .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.24.2   # use a versão mais recente
+    hooks:
+      - id: gitleaks
+
+# instalar: pip install pre-commit && pre-commit install</script>
+<script type="text/plain" id="s-gl-en"># .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.24.2   # use the latest version
+    hooks:
+      - id: gitleaks
+
+# install: pip install pre-commit && pre-commit install</script>
+<script type="text/plain" id="s-sast"># .github/workflows/sast-pr.yml
+name: sast-pr
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    container: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      # só o que o PR mudou, só severidade alta, falha o check
+      - run: >
+          semgrep scan --config p/default
+          --baseline-commit "origin/${{ github.base_ref }}"
+          --severity ERROR --error</script>
+<script type="text/plain" id="s-sast-en"># .github/workflows/sast-pr.yml
+name: sast-pr
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    container: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      # only what the PR changed, only high severity, fails the check
+      - run: >
+          semgrep scan --config p/default
+          --baseline-commit "origin/${{ github.base_ref }}"
+          --severity ERROR --error</script>
+<script type="text/plain" id="s-sca"># passo dentro do job do PR
+- uses: aquasecurity/trivy-action@0.28.0
+  with:
+    scan-type: fs
+    severity: CRITICAL,HIGH
+    ignore-unfixed: true   # sem correção não bloqueia
+    exit-code: '1'</script>
+<script type="text/plain" id="s-sca-en"># step inside the PR job
+- uses: aquasecurity/trivy-action@0.28.0
+  with:
+    scan-type: fs
+    severity: CRITICAL,HIGH
+    ignore-unfixed: true   # no fix, no block
+    exit-code: '1'</script>
+<script type="text/plain" id="s-iac"># roda só quando infra muda
+on:
+  pull_request:
+    paths: ['infra/**', '**/*.tf', 'k8s/**']
+jobs:
+  iac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: infra/
+          soft_fail: false</script>
+<script type="text/plain" id="s-iac-en"># runs only when infra changes
+on:
+  pull_request:
+    paths: ['infra/**', '**/*.tf', 'k8s/**']
+jobs:
+  iac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: infra/
+          soft_fail: false</script>
+<script type="text/plain" id="s-img"># depois do docker build, antes do push
+- run: |
+    syft "$IMAGE" -o cyclonedx-json > sbom.json
+    trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 "$IMAGE"
+- uses: actions/upload-artifact@v4
+  with:
+    name: sbom
+    path: sbom.json</script>
+<script type="text/plain" id="s-img-en"># after docker build, before push
+- run: |
+    syft "$IMAGE" -o cyclonedx-json > sbom.json
+    trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 "$IMAGE"
+- uses: actions/upload-artifact@v4
+  with:
+    name: sbom
+    path: sbom.json</script>
+<script type="text/plain" id="s-pipe"># topo de todo workflow
+permissions:
+  contents: read        # libere só o que o job precisa
+
+# ações de terceiros fixadas por SHA, nunca @main
+- uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+# nuvem via OIDC, sem chave longa em secret
+permissions:
+  id-token: write</script>
+<script type="text/plain" id="s-pipe-en"># top of every workflow
+permissions:
+  contents: read        # grant only what the job needs
+
+# third party actions pinned by SHA, never @main
+- uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+# cloud via OIDC, no long lived key in secrets
+permissions:
+  id-token: write</script>
+<script type="text/plain" id="s-zapb"># no CI, contra o ambiente de preview
+- uses: zaproxy/action-baseline@v0.14.0
+  with:
+    target: ${{ env.PREVIEW_URL }}
+    cmd_options: '-m 2'    # spider de 2 min
+    fail_action: false     # avisa, não trava</script>
+<script type="text/plain" id="s-zapb-en"># in CI, against the preview environment
+- uses: zaproxy/action-baseline@v0.14.0
+  with:
+    target: ${{ env.PREVIEW_URL }}
+    cmd_options: '-m 2'    # 2 min spider
+    fail_action: false     # warn, don't block</script>
+<script type="text/plain" id="s-zapf"># .github/workflows/dast-noturno.yml
+name: dast-noturno
+on:
+  schedule:
+    - cron: '0 3 * * *'   # todo dia às 3h UTC
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: zaproxy/action-full-scan@v0.12.0
+        with:
+          target: https://staging.suaempresa.com</script>
+<script type="text/plain" id="s-zapf-en"># .github/workflows/dast-nightly.yml
+name: dast-nightly
+on:
+  schedule:
+    - cron: '0 3 * * *'   # every day at 3 AM UTC
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: zaproxy/action-full-scan@v0.12.0
+        with:
+          target: https://staging.yourcompany.com</script>
+<script type="text/plain" id="s-sign"># no CI, depois do push da imagem
+- run: cosign sign --yes "$IMAGE@$DIGEST"
+
+# no cluster: política que só aceita imagem assinada
+# (Kyverno verifyImages ou Sigstore policy-controller)</script>
+<script type="text/plain" id="s-sign-en"># in CI, after pushing the image
+- run: cosign sign --yes "$IMAGE@$DIGEST"
+
+# in the cluster: a policy that only admits signed images
+# (Kyverno verifyImages or Sigstore policy-controller)</script>
+<script type="text/plain" id="s-ren">// renovate.json
+{
+  "extends": ["config:recommended"],
+  "packageRules": [
+    { "matchUpdateTypes": ["patch"], "automerge": true }
+  ]
+}</script>
+<script type="text/plain" id="s-ren-en">// renovate.json
+{
+  "extends": ["config:recommended"],
+  "packageRules": [
+    { "matchUpdateTypes": ["patch"], "automerge": true }
+  ]
+}</script>
+<script type="text/plain" id="s-sla">SLA de correção (exemplo, ajuste ao seu risco)
+Crítica  ........ 7 dias
+Alta  ........... 30 dias
+Média  .......... 90 dias
+Baixa  .......... backlog, revisar no trimestre
+Exceção só com dono, motivo e data de expiração.</script>
+<script type="text/plain" id="s-sla-en">Fix SLA (example, tune it to your risk)
+Critical  ....... 7 days
+High  ........... 30 days
+Medium  ......... 90 days
+Low  ............ backlog, review every quarter
+Exceptions only with an owner, a reason and an expiry date.</script>
+<script type="text/plain" id="s-txt"># /.well-known/security.txt
+Contact: mailto:security@suaempresa.com
+Expires: 2027-12-31T23:59:00Z
+Preferred-Languages: pt, en
+Policy: https://suaempresa.com/seguranca</script>
+<script type="text/plain" id="s-txt-en"># /.well-known/security.txt
+Contact: mailto:security@yourcompany.com
+Expires: 2027-12-31T23:59:00Z
+Preferred-Languages: en
+Policy: https://yourcompany.com/security</script>
+
+<script>
+{
+const SAMM='https://owaspsamm.org/model/';
+const OSP={t:['Open Scan Pack (templates prontos)','Open Scan Pack (ready made templates)'],u:'https://mariaappsec.com/openscan/'};
+const sm=(p,label)=>({t:['OWASP SAMM: '+label,'OWASP SAMM: '+label],u:SAMM+p});
+const R=(t,u)=>({t:[t,t],u});
+
+const UI={
+ pt:{lede:'O básico de segurança em cada etapa do desenvolvimento. Escolha a fase, veja o que fazer, onde rodar e onde todo mundo tropeça.',lvlL:'Meu time está',lostL:'Tô perdido aqui',lost0:'Escolha o seu problema',
+  lv:['','Começando','Rodando','Avançado'],what:'O quê',where:'Onde e quando',trap:'Armadilha comum',snip:'Ver snippet',snipH:'Esconder snippet',more:'Quero mais detalhes',deeper:'Para ir mais fundo',copy:'Copiar',copied:'Copiado',copyF:'Selecione e copie',
+  item:'item',items:'itens',hid1:'item aparece quando o time subir de nível.',hidN:'itens aparecem quando o time subir de nível.',phases:'Fases',
+  triT:'Triagem em 1 minuto',triS:'Achado de SAST, SCA ou DAST na mão? Quatro perguntas decidem se é para corrigir agora ou se é ruído.',triTip:'Mesmo falso positivo apareceu 3 vezes? Ajuste ou desligue a regra. Quem paga pelo ruído não pode ser o dev.',
+  yes:'Sim',no:'Não',vNo:'Provável falso positivo ou risco baixo. Marque como tal com o motivo em uma linha e siga. Se a regra repetir isso, ajuste a regra.',vYes:'É real. Abra ticket para o dono da aplicação com o SLA da severidade.',vWait:'Responda as quatro. Um único "não" já derruba o achado.',
+  foot1:'Práticas mapeadas no <a href="https://owaspsamm.org/model/">OWASP SAMM</a>. Ferramentas open source prontas no <a href="https://mariaappsec.com/openscan/">Open Scan Pack</a>.',foot2:'Snippets são ponto de partida: fixe versões por SHA antes de usar.',theme:'Alternar tema',
+  desc:'Guia prático de AppSec e DevSecOps por fase do SDLC. O que fazer, onde rodar SAST, SCA, DAST e secret scanning, armadilhas comuns, triagem de falso positivo e snippets prontos. Mapeado no OWASP SAMM.'},
+ en:{lede:'The security basics for every stage of development. Pick a phase, see what to do, where to run it and where everyone trips.',lvlL:'My team is',lostL:'I\'m lost here',lost0:'Pick your problem',
+  lv:['','Starting','Running','Advanced'],what:'What',where:'Where and when',trap:'Common trap',snip:'Show snippet',snipH:'Hide snippet',more:'I want more details',deeper:'Go deeper',copy:'Copy',copied:'Copied',copyF:'Select and copy',
+  item:'item',items:'items',hid1:'more item shows up when your team levels up.',hidN:'more items show up when your team levels up.',phases:'Phases',
+  triT:'Triage in 1 minute',triS:'Holding a SAST, SCA or DAST finding? Four questions decide whether to fix it now or call it noise.',triTip:'Same false positive showed up 3 times? Tune or disable the rule. Developers shouldn\'t pay for the noise.',
+  yes:'Yes',no:'No',vNo:'Likely a false positive or low risk. Mark it as such with a one line reason and move on. If the rule keeps doing this, tune the rule.',vYes:'It\'s real. Open a ticket for the app owner with the SLA for that severity.',vWait:'Answer all four. A single "no" knocks the finding down.',
+  foot1:'Practices mapped to <a href="https://owaspsamm.org/model/">OWASP SAMM</a>. Ready made open source tooling in the <a href="https://mariaappsec.com/openscan/">Open Scan Pack</a>.',foot2:'Snippets are a starting point: pin versions by SHA before using them.',theme:'Toggle theme',
+  desc:'A practical AppSec and DevSecOps guide by SDLC phase. What to do, where to run SAST, SCA, DAST and secret scanning, common traps, false positive triage and ready made snippets. Mapped to OWASP SAMM.'}
+};
+
+const P=[
+ {id:'planejar',n:['Planejar','Plan'],s:['Antes da primeira linha de código. Segurança aqui custa uma conversa.','Before the first line of code. Security here costs one conversation.'],it:[
+  {k:'req',lv:1,h:['Requisitos de segurança','Security requirements'],
+   do:['Feature mexe com login, upload, dinheiro ou dado pessoal? <b>Cole 3 critérios de aceite de segurança na história.</b>','Feature touches login, uploads, money or personal data? <b>Paste 3 security acceptance criteria into the story.</b>'],
+   w:['Checklist curto por tipo de feature, virando critério de aceite.','A short checklist per feature type, turned into acceptance criteria.'],
+   q:['No refinamento. Quem aprova a história confere os critérios.','During refinement. Whoever accepts the story checks the criteria.'],
+   t:['Documento de requisitos de 80 páginas que ninguém abre. Use só os capítulos do ASVS que a feature toca.','An 80 page requirements doc nobody opens. Use only the ASVS chapters the feature touches.'],
+   sn:'s-req',sl:['Critérios prontos','Ready criteria'],
+   r:[sm('design/security-requirements/stream-a/','Design > Security Requirements'),R('OWASP ASVS','https://owasp.org/www-project-application-security-verification-standard/')]},
+  {k:'tm',lv:2,h:['Threat modeling leve','Lightweight threat modeling'],
+   do:['Feature nova expõe API, integra parceiro ou guarda dado sensível? <b>30 minutos com as 4 perguntas.</b>','New feature exposes an API, integrates a partner or stores sensitive data? <b>30 minutes with the 4 questions.</b>'],
+   w:['Conversa curta entre dev, produto e alguém de segurança, com desenho de guardanapo.','A short talk between dev, product and someone from security, with a napkin sketch.'],
+   q:['Só quando muda fronteira de confiança. Não em toda história.','Only when a trust boundary changes. Not on every story.'],
+   t:['Querer modelar o sistema inteiro com diagrama perfeito. Termina nunca.','Trying to model the whole system with a perfect diagram. It never ends.'],
+   sn:'s-tm',sl:['As 4 perguntas','The 4 questions'],
+   r:[sm('design/threat-assessment/stream-b/','Design > Threat Assessment'),R('Threat Modeling Manifesto','https://www.threatmodelingmanifesto.org/'),R('OWASP Threat Dragon','https://owasp.org/www-project-threat-dragon/')]},
+  {k:'champ',lv:3,h:['Security champion','Security champion'],
+   do:['Segurança não escala com um time central? <b>Um dev por squad, com tempo reservado na sprint.</b>','Security doesn\'t scale with one central team? <b>One dev per squad, with time reserved in the sprint.</b>'],
+   w:['Ponto focal que faz triagem, puxa threat modeling e leva dúvida para o AppSec.','A focal point who triages, drives threat modeling and brings questions to AppSec.'],
+   q:['Contínuo. Encontro quinzenal entre champions.','Ongoing. A biweekly champions meetup.'],
+   t:['Nomear champion sem tirar nada da mesa dele. Vira título de LinkedIn e só.','Naming a champion without taking anything off their plate. It becomes a LinkedIn title and nothing else.'],
+   r:[sm('governance/education-and-guidance/stream-b/','Governance > Education & Guidance'),R('OWASP Security Champions Guide','https://owasp.org/www-project-security-champions-guidebook/')]}
+ ]},
+ {id:'codar',n:['Codar','Code'],s:['Feedback enquanto digita. Nada bloqueia aqui, exceto segredo.','Feedback while typing. Nothing blocks here, except secrets.'],it:[
+  {k:'sec',lv:1,h:['Segredos fora do código','Secrets out of the code'],
+   do:['Para chave, token ou senha não entrar no Git, <b>pre-commit hook + push protection ligado.</b>','To keep keys, tokens and passwords out of Git, <b>pre-commit hook + push protection on.</b>'],
+   w:['Gitleaks ou TruffleHog local e no servidor. É o único controle que bloqueia sempre.','Gitleaks or TruffleHog locally and on the server. The only control that always blocks.'],
+   q:['No commit (máquina do dev) e no push (GitHub/GitLab).','On commit (dev machine) and on push (GitHub/GitLab).'],
+   t:['Achar o segredo e só apagar no commit seguinte. Ele continua no histórico. Rotacione a credencial primeiro.','Finding the secret and just deleting it in the next commit. It stays in history. Rotate the credential first.'],
+   sn:'s-gl',sl:['.pre-commit-config.yaml','.pre-commit-config.yaml'],
+   r:[sm('implementation/secure-deployment/stream-b/','Implementation > Secure Deployment (Secret Management)'),R('OWASP Secrets Management Cheat Sheet','https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html'),OSP]},
+  {k:'ide',lv:1,h:['SAST na IDE','SAST in the IDE'],
+   do:['Para o dev ver o problema antes do PR, <b>plugin de SAST na IDE, sem bloquear nada.</b>','So devs see the problem before the PR, <b>a SAST plugin in the IDE, blocking nothing.</b>'],
+   w:['Semgrep, Opengrep ou SonarLint rodando no arquivo aberto.','Semgrep, Opengrep or SonarLint running on the open file.'],
+   q:['Enquanto codifica. Feedback em segundos.','While coding. Feedback in seconds.'],
+   t:['Ligar todas as regras. Ruído na IDE faz o dev desinstalar o plugin na mesma semana.','Turning on every rule. IDE noise makes devs uninstall the plugin within a week.'],
+   r:[sm('verification/security-testing/stream-a/','Verification > Security Testing'),OSP]},
+  {k:'lib',lv:3,h:['Caminho seguro pronto','Paved secure road'],
+   do:['Cada time reinventa login e criptografia? <b>Publique libs e templates aprovados e torne o certo o mais fácil.</b>','Every team reinvents login and crypto? <b>Ship approved libs and templates and make the right way the easy way.</b>'],
+   w:['Auth, encoder de saída, client HTTP e crypto já embrulhados num pacote interno.','Auth, output encoding, HTTP client and crypto wrapped in an internal package.'],
+   q:['No template de novo serviço. Quem usa já nasce seguro.','In the new service template. Whatever uses it is born secure.'],
+   t:['Lista de libs proibidas sem oferecer alternativa. O dev contorna.','A list of banned libs with no alternative offered. Devs work around it.'],
+   r:[sm('design/secure-architecture/stream-b/','Design > Secure Architecture (Technology Management)'),R('OWASP Cheat Sheet Series','https://cheatsheetseries.owasp.org/')]}
+ ]},
+ {id:'pr',n:['PR','PR'],s:['O lugar certo para barrar, desde que só barre o que é real.','The right place to block, as long as it only blocks what is real.'],it:[
+  {k:'sast',lv:1,h:['SAST no PR','SAST on the PR'],
+   do:['Para SAST não virar ruído, <b>rode só no diff, só regras de alta confiança, comentando inline.</b>','To keep SAST from turning into noise, <b>scan only the diff, only high confidence rules, commenting inline.</b>'],
+   w:['Scan diff aware que só falha por severidade alta. O resto vira comentário, não bloqueio.','A diff aware scan that fails only on high severity. Everything else is a comment, not a block.'],
+   q:['Em todo PR. Scan completo do repo fica agendado à noite.','On every PR. The full repo scan runs on a nightly schedule.'],
+   t:['Bloquear merge por "medium" não triado. Em um mês o time pede para desligar a ferramenta.','Blocking merges on untriaged "medium". Within a month the team asks to turn the tool off.'],
+   sn:'s-sast',sl:['GitHub Actions','GitHub Actions'],
+   r:[sm('verification/security-testing/stream-a/','Verification > Security Testing'),R('Semgrep docs','https://semgrep.dev/docs/'),OSP]},
+  {k:'sca',lv:1,h:['Dependências (SCA)','Dependencies (SCA)'],
+   do:['Para não afogar em CVE, <b>bloqueie só crítica e alta com correção disponível.</b>','To avoid drowning in CVEs, <b>block only critical and high with a fix available.</b>'],
+   w:['Trivy, Grype ou OSV no manifesto de dependências. Dependabot ou Renovate abre o PR de update.','Trivy, Grype or OSV on the dependency manifest. Dependabot or Renovate opens the update PR.'],
+   q:['No PR que mexe em dependência. Repo inteiro, semanal.','On PRs that touch dependencies. Whole repo, weekly.'],
+   t:['Relatório de 900 CVEs sem fix nem contexto. Priorize o que é alcançável e tem versão corrigida.','A 900 CVE report with no fix and no context. Prioritize what is reachable and has a fixed version.'],
+   sn:'s-sca',sl:['GitHub Actions','GitHub Actions'],
+   r:[sm('implementation/secure-build/stream-b/','Implementation > Secure Build (Software Dependencies)'),R('OWASP Dependency-Track','https://owasp.org/www-project-dependency-track/'),OSP]},
+  {k:'iac',lv:2,h:['IaC (Terraform, K8s)','IaC (Terraform, K8s)'],
+   do:['Bucket público e porta aberta nascem no PR. <b>Checkov ou KICS só quando arquivo de infra muda.</b>','Public buckets and open ports are born in the PR. <b>Checkov or KICS only when infra files change.</b>'],
+   w:['Scan de configuração de nuvem e cluster antes do apply.','Cloud and cluster configuration scan before apply.'],
+   q:['No PR, filtrado por path de infra.','On the PR, filtered by infra paths.'],
+   t:['Rodar IaC scan em todo PR de aplicação. Gasta minuto de CI e gera ruído sem sentido.','Running IaC scans on every app PR. Burns CI minutes and makes pointless noise.'],
+   sn:'s-iac',sl:['GitHub Actions','GitHub Actions'],
+   r:[sm('operations/environment-management/stream-a/','Operations > Environment Management (Configuration Hardening)'),OSP]}
+ ]},
+ {id:'build',n:['Build/CI','Build/CI'],s:['O artefato que sai daqui é o que vai para produção. Confira ele e o próprio pipeline.','The artifact leaving here is what goes to production. Check it, and the pipeline itself.'],it:[
+  {k:'img',lv:2,h:['Imagem e SBOM','Image and SBOM'],
+   do:['Para saber o que está rodando, <b>gere SBOM e escaneie a imagem antes do push.</b>','To know what is actually running, <b>generate an SBOM and scan the image before push.</b>'],
+   w:['Syft gera o SBOM, Trivy ou Grype escaneia a imagem final, não só o código.','Syft builds the SBOM, Trivy or Grype scans the final image, not just the code.'],
+   q:['No build, entre o docker build e o push para o registry.','In the build, between docker build and the registry push.'],
+   t:['Escanear o código e esquecer a imagem base. Trocar por base slim ou distroless costuma sumir com a maior parte dos achados.','Scanning the code and forgetting the base image. Switching to a slim or distroless base usually wipes out most findings.'],
+   sn:'s-img',sl:['Passo do workflow','Workflow step'],
+   r:[sm('implementation/secure-build/stream-b/','Implementation > Secure Build (Software Dependencies)'),R('CycloneDX','https://cyclonedx.org/'),OSP]},
+  {k:'zapb',lv:2,h:['DAST baseline','DAST baseline'],
+   do:['Quer DAST no pipeline? <b>Só o baseline passivo de 2 minutos, avisando sem travar.</b>','Want DAST in the pipeline? <b>Only the 2 minute passive baseline, warning without blocking.</b>'],
+   w:['ZAP baseline contra o ambiente de preview. Pega header faltando, cookie inseguro, erro exposto.','ZAP baseline against the preview environment. Catches missing headers, insecure cookies, exposed errors.'],
+   q:['No CI, depois que o preview sobe.','In CI, once the preview is up.'],
+   t:['Colocar o scan ativo completo aqui. Ele leva horas e o deploy fica refém.','Putting the full active scan here. It takes hours and holds the deploy hostage.'],
+   sn:'s-zapb',sl:['GitHub Actions','GitHub Actions'],
+   r:[sm('verification/security-testing/stream-a/','Verification > Security Testing'),R('ZAP Baseline Scan','https://www.zaproxy.org/docs/docker/baseline-scan/'),OSP]},
+  {k:'pipe',lv:3,h:['Pipeline blindado','Hardened pipeline'],
+   do:['O pipeline tem chave de produção. <b>Permissão mínima, ações fixadas por SHA, nuvem via OIDC.</b>','The pipeline holds production keys. <b>Least privilege, actions pinned by SHA, cloud via OIDC.</b>'],
+   w:['Token do CI só com leitura por padrão e sem credencial de longa duração guardada.','CI token read only by default and no long lived credentials stored.'],
+   q:['Em todo workflow. Revise quando adicionar ação de terceiro.','In every workflow. Review whenever a third party action is added.'],
+   t:['uses: alguma-acao@main com permissão de escrita em tudo. Um commit na ação de terceiro e já era.','uses: some-action@main with write access to everything. One commit to that third party action and it\'s over.'],
+   sn:'s-pipe',sl:['Trechos de workflow','Workflow excerpts'],
+   r:[sm('implementation/secure-build/stream-a/','Implementation > Secure Build (Build Process)'),R('OWASP Top 10 CI/CD Security Risks','https://owasp.org/www-project-top-10-ci-cd-security-risks/'),R('SLSA','https://slsa.dev/')]}
+ ]},
+ {id:'deploy',n:['Deploy','Deploy'],s:['Configuração e ambiente. Scans longos rodam do lado, nunca na frente.','Configuration and environment. Long scans run alongside, never in front.'],it:[
+  {k:'vault',lv:1,h:['Segredos em cofre','Secrets in a vault'],
+   do:['Para senha de banco não morar em .env, <b>injete segredos do cofre em tempo de execução.</b>','To keep DB passwords out of .env, <b>inject secrets from a vault at runtime.</b>'],
+   w:['Vault, AWS Secrets Manager, Azure Key Vault ou GCP Secret Manager, com rotação.','Vault, AWS Secrets Manager, Azure Key Vault or GCP Secret Manager, with rotation.'],
+   q:['No deploy. A aplicação busca o segredo ao subir.','At deploy. The app fetches the secret on startup.'],
+   t:['Segredo dentro da imagem ou em variável do repositório compartilhada por todos os ambientes.','Secrets baked into the image or in a repo variable shared by every environment.'],
+   r:[sm('implementation/secure-deployment/stream-b/','Implementation > Secure Deployment (Secret Management)'),R('OWASP Secrets Management Cheat Sheet','https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html')]},
+  {k:'zapf',lv:2,h:['DAST completo','Full DAST'],
+   do:['DAST de verdade demora horas? <b>Agende à noite em staging e transforme achado em ticket.</b>','Real DAST takes hours? <b>Schedule it nightly on staging and turn findings into tickets.</b>'],
+   w:['ZAP full scan ou Nuclei autenticado contra staging, fora do caminho do deploy.','ZAP full scan or authenticated Nuclei against staging, off the deploy path.'],
+   q:['Agendado (diário ou semanal) e antes de release grande.','Scheduled (daily or weekly) and before big releases.'],
+   t:['Usar o scan de horas como gate do deploy. O time aprende a pular o gate.','Using the hours long scan as a deploy gate. The team learns to skip the gate.'],
+   sn:'s-zapf',sl:['Workflow agendado','Scheduled workflow'],
+   r:[sm('verification/security-testing/stream-b/','Verification > Security Testing (Deep Understanding)'),R('ZAP Full Scan','https://www.zaproxy.org/docs/docker/full-scan/'),OSP]},
+  {k:'sign',lv:3,h:['Só roda o que foi verificado','Only verified code runs'],
+   do:['Para ninguém subir imagem fora do pipeline, <b>assine no CI e deixe o cluster aceitar só imagem assinada.</b>','So nobody ships an image outside the pipeline, <b>sign in CI and let the cluster admit only signed images.</b>'],
+   w:['Cosign assina por digest, política de admissão verifica a assinatura.','Cosign signs by digest, an admission policy verifies the signature.'],
+   q:['Assina no CI, verifica no deploy.','Sign in CI, verify at deploy.'],
+   t:['Rebuildar a imagem em produção "porque é mais rápido". O que foi testado não é o que roda.','Rebuilding the image in production "because it\'s faster". What was tested is not what runs.'],
+   sn:'s-sign',sl:['Cosign','Cosign'],
+   r:[sm('implementation/secure-deployment/stream-a/','Implementation > Secure Deployment (Deployment Process)'),R('Sigstore','https://docs.sigstore.dev/'),R('SLSA','https://slsa.dev/')]}
+ ]},
+ {id:'producao',n:['Produção','Production'],s:['Achado sem dono não é corrigido. Aqui o jogo é gestão e resposta.','A finding without an owner never gets fixed. Here the game is management and response.'],it:[
+  {k:'vm',lv:1,h:['Um lugar, um dono, um SLA','One place, one owner, one SLA'],
+   do:['Achados espalhados em 5 ferramentas? <b>Junte tudo num lugar, com dono por aplicação e prazo por severidade.</b>','Findings scattered across 5 tools? <b>Pull them into one place, with an owner per app and a deadline per severity.</b>'],
+   w:['Consolida e deduplica SARIF e SBOM, dá um risco por aplicação e cobra prazo.','Consolidates and dedupes SARIF and SBOM, gives one risk per app and tracks deadlines.'],
+   q:['Sempre. Revisão mensal com cada dono de aplicação.','Always. A monthly review with each app owner.'],
+   t:['Cada ferramenta com seu dashboard e ninguém responsável. O backlog só cresce.','Every tool with its own dashboard and nobody accountable. The backlog only grows.'],
+   sn:'s-sla',sl:['SLA de exemplo','Sample SLA'],
+   r:[sm('implementation/defect-management/stream-a/','Implementation > Defect Management'),R('OWASP DefectDojo','https://owasp.org/www-project-defectdojo/'),{t:['M.A.R.I.A. (risco por aplicação)','M.A.R.I.A. (risk per application)'],u:'https://mariaappsec.com/'}]},
+  {k:'patch',lv:2,h:['Atualização contínua','Continuous updates'],
+   do:['Para não virar "projeto de upgrade" anual, <b>automerge de patch com teste verde.</b>','To avoid the yearly "upgrade project", <b>automerge patches when tests are green.</b>'],
+   w:['Renovate ou Dependabot abrindo PR pequeno e frequente.','Renovate or Dependabot opening small, frequent PRs.'],
+   q:['Toda semana. Major passa por revisão humana.','Every week. Majors get a human review.'],
+   t:['Desligar os PRs de update porque "são muitos". Agrupe, não desligue.','Turning update PRs off because "there are too many". Group them, don\'t turn them off.'],
+   sn:'s-ren',sl:['renovate.json','renovate.json'],
+   r:[sm('operations/environment-management/stream-b/','Operations > Environment Management (Patching & Updating)')]},
+  {k:'mon',lv:2,h:['Logar e responder','Log and respond'],
+   do:['Para saber que foi atacado, <b>logue autenticação e acesso negado, e tenha um playbook de 1 página.</b>','To know you were attacked, <b>log authentication and access denials, and keep a 1 page playbook.</b>'],
+   w:['Eventos de login, falha de autorização e mudança de permissão indo para o SIEM com alerta.','Login events, authorization failures and permission changes flowing to the SIEM with alerts.'],
+   q:['Em produção. Simule um incidente por semestre.','In production. Run an incident drill every six months.'],
+   t:['Logar tudo e alertar nada. Ou logar token e senha junto.','Logging everything and alerting on nothing. Or logging tokens and passwords along with it.'],
+   r:[sm('operations/incident-management/stream-b/','Operations > Incident Management'),R('OWASP Logging Cheat Sheet','https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html')]},
+  {k:'vdp',lv:3,h:['Canal de reporte','Reporting channel'],
+   do:['Pesquisador achou falha e não sabe a quem avisar? <b>Publique um security.txt e uma política de divulgação.</b>','A researcher found a flaw and doesn\'t know whom to tell? <b>Publish a security.txt and a disclosure policy.</b>'],
+   w:['Endereço claro, prazo de resposta e regra de porto seguro.','A clear address, a response time and a safe harbor rule.'],
+   q:['Antes de pensar em bug bounty pago.','Before thinking about a paid bug bounty.'],
+   t:['Abrir bug bounty sem capacidade de triagem. Chove relatório e o time afoga.','Launching a bug bounty with no triage capacity. Reports pour in and the team drowns.'],
+   sn:'s-txt',sl:['security.txt','security.txt'],
+   r:[sm('operations/incident-management/stream-a/','Operations > Incident Management'),R('securitytxt.org','https://securitytxt.org/')]}
+ ]}
+];
+
+const LOST=[
+ [['Não sei onde rodar SAST','I don\'t know where to run SAST'],'pr','sast'],
+ [['SAST virou ruído, tudo falso positivo','SAST turned into noise, all false positives'],'#triagem'],
+ [['DAST demora horas e trava o deploy','DAST takes hours and blocks the deploy'],'deploy','zapf'],
+ [['Quero DAST no pipeline','I want DAST in the pipeline'],'build','zapb'],
+ [['Vazou segredo no repositório','A secret leaked into the repo'],'codar','sec'],
+ [['Mil CVEs de dependência, por onde começo','A thousand dependency CVEs, where do I start'],'pr','sca'],
+ [['Imagem de container cheia de vulnerabilidade','Container image full of vulnerabilities'],'build','img'],
+ [['Terraform ou Kubernetes inseguro','Insecure Terraform or Kubernetes'],'pr','iac'],
+ [['Ninguém corrige os achados','Nobody fixes the findings'],'producao','vm'],
+ [['Ninguém faz threat modeling','Nobody does threat modeling'],'planejar','tm'],
+ [['Segurança não escala, time central afogado','Security doesn\'t scale, central team drowning'],'planejar','champ']
+];
+
+const QS=[
+ ['O código é alcançável a partir de uma entrada externa?','Is the code reachable from external input?'],
+ ['O atacante controla esse dado?','Does the attacker control that data?'],
+ ['Não existe validação ou proteção do framework no caminho?','Is there no validation or framework protection on the path?'],
+ ['A configuração de produção permite explorar?','Does the production configuration allow exploitation?']
+];
+
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const track=(name,params)=>{try{if(window.gtag)gtag('event',name,params||{})}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const qsLang=(()=>{try{return new URLSearchParams(location.search).get('lang')}catch(e){return null}})();
+let lang=(qsLang==='en'||qsLang==='pt')?qsLang:(store.get('ssdlc-lang')||((navigator.language||'pt').toLowerCase().startsWith('pt')?'pt':'en'));
+let lvl=+(store.get('appsec-lvl')||1), cur=P[0].id, hl=null;
+const ans=QS.map(()=>null);
+const L=a=>Array.isArray(a)?a[lang==='en'?1:0]:a;
+const U=k=>UI[lang][k];
+const snipText=id=>{const el=$(lang==='en'?id+'-en':id)||$(id);return el.textContent.trim()};
+
+function ticks(){
+ $('ticks').setAttribute('aria-label',U('phases'));
+ $('ticks').innerHTML=P.map((p,i)=>{
+  const c=p.it.filter(x=>x.lv<=lvl).length;
+  return `<button class="tk" role="tab" id="tab-${p.id}" aria-selected="${p.id===cur}" aria-controls="phase" data-p="${p.id}"><span class="n">${i+1}</span><span class="d"></span><span class="l">${L(p.n)}</span><span class="c">${c} ${c===1?U('item'):U('items')}</span></button>`}).join('');
+}
+
+function card(x){
+ return `<article class="it${x.k===hl?' hl':''}" id="it-${x.k}">
+  <div class="it-h"><h3>${L(x.h)}</h3><span class="lv">${U('lv')[x.lv]}</span></div>
+  <p class="do">${L(x.do)}</p>
+  <dl><div><dt>${U('what')}</dt><dd>${L(x.w)}</dd></div><div><dt>${U('where')}</dt><dd>${L(x.q)}</dd></div><div><dt>${U('trap')}</dt><dd class="trap">${L(x.t)}</dd></div></dl>
+  <div class="acts">${x.sn?`<button class="lnk" data-sn="${x.k}" aria-expanded="false">${U('snip')}</button>`:''}<button class="lnk" data-mo="${x.k}" aria-expanded="false">${U('more')}</button></div>
+  ${x.sn?`<div class="snip" id="sn-${x.k}"><div class="snip-h"><span>${L(x.sl)}</span><button class="cp" data-cp="${x.sn}">${U('copy')}</button></div><pre><code>${esc(snipText(x.sn))}</code></pre></div>`:''}
+  <div class="more" id="mo-${x.k}"><span class="k">${U('deeper')}</span><ul>${x.r.map(r=>`<li><a href="${r.u}" target="_blank" rel="noopener">${L(r.t)}</a></li>`).join('')}</ul></div>
+ </article>`;
+}
+
+function render(){
+ const p=P.find(x=>x.id===cur);
+ ticks();
+ $('phase').setAttribute('aria-labelledby','tab-'+cur);
+ $('ph-t').textContent=L(p.n);
+ $('ph-s').textContent=L(p.s);
+ const vis=p.it.filter(x=>x.lv<=lvl), hid=p.it.length-vis.length;
+ $('items').innerHTML=vis.map(card).join('');
+ $('hid').textContent=hid?`+${hid} ${hid===1?U('hid1'):U('hidN')}`:'';
+ document.querySelectorAll('#lvl button').forEach(b=>{b.textContent=U('lv')[+b.dataset.v];b.setAttribute('aria-pressed',+b.dataset.v===lvl)});
+}
+
+function tri(){
+ $('qs').innerHTML=QS.map((q,i)=>`<div class="q"><span>${L(q)}</span><div class="seg" role="group" aria-label="${esc(L(q))}"><button type="button" data-q="${i}" data-a="1" aria-pressed="${ans[i]===1}">${U('yes')}</button><button type="button" data-q="${i}" data-a="0" aria-pressed="${ans[i]===0}">${U('no')}</button></div></div>`).join('');
+ const v=$('vd');
+ if(ans.includes(0)){v.className='verdict';v.textContent=U('vNo')}
+ else if(ans.every(a=>a===1)){v.className='verdict go';v.textContent=U('vYes')}
+ else{v.className='verdict';v.textContent=U('vWait')}
+}
+
+function applyLang(){
+ document.documentElement.lang=lang==='en'?'en-US':'pt-BR';
+ document.querySelectorAll('[data-i]').forEach(el=>{const v=U(el.dataset.i);if(el.hasAttribute('data-html'))el.innerHTML=v;else el.textContent=v});
+ document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+ const md=document.querySelector('meta[name=description]');if(md)md.content=U('desc');
+ $('theme').setAttribute('aria-label',U('theme'));
+ const sel=$('lost'),sv=sel.value;
+ sel.innerHTML=`<option value="">${U('lost0')}</option>`+LOST.map((l,i)=>`<option value="${i}">${L(l[0])}</option>`).join('');
+ sel.value=sv;
+ render();tri();
+}
+
+function go(id,k){
+ cur=id;hl=k||null;
+ const item=k&&P.find(x=>x.id===id).it.find(i=>i.k===k);
+ if(item&&item.lv>lvl){lvl=item.lv;store.set('appsec-lvl',lvl)}
+ render();
+ if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ const el=k?$('it-'+k):$('phase');
+ if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+}
+
+$('lost').addEventListener('change',e=>{
+ const l=LOST[e.target.value]; if(!l)return;
+ track('ssdlc_lost',{problem:l[0][1]});
+ if(l[1]==='#triagem')$('triagem').scrollIntoView({block:'start'});
+ else go(l[1],l[2]);
+});
+$('ticks').addEventListener('click',e=>{const b=e.target.closest('.tk');if(b){go(b.dataset.p);track('ssdlc_phase',{phase:b.dataset.p})}});
+$('ticks').addEventListener('keydown',e=>{
+ const i=P.findIndex(p=>p.id===cur);
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=P[(i+(e.key==='ArrowRight'?1:-1)+P.length)%P.length].id;go(n);$('tab-'+n).focus()}
+});
+$('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lvl=+b.dataset.v;store.set('appsec-lvl',lvl);hl=null;render();track('ssdlc_level',{level:lvl})});
+$('items').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const tog=id=>{const on=$(id).classList.toggle('on');b.setAttribute('aria-expanded',on);return on};
+ if(b.dataset.sn){const on=tog('sn-'+b.dataset.sn);b.textContent=on?U('snipH'):U('snip');if(on)track('ssdlc_snippet',{item:b.dataset.sn})}
+ else if(b.dataset.mo){if(tog('mo-'+b.dataset.mo))track('ssdlc_more',{item:b.dataset.mo})}
+ else if(b.dataset.cp){
+  const t=snipText(b.dataset.cp);
+  const ok=()=>{b.textContent=U('copied');setTimeout(()=>b.textContent=U('copy'),1500)};
+  track('ssdlc_copy',{snippet:b.dataset.cp});
+  try{navigator.clipboard.writeText(t).then(ok,()=>{b.textContent=U('copyF')})}catch(err){b.textContent=U('copyF')}
+ }
+});
+$('items').addEventListener('click',e=>{const a=e.target.closest('.more a');if(a)track('ssdlc_ref',{url:a.href})});
+$('qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ans[+b.dataset.q]=+b.dataset.a;tri();if(!ans.includes(null))track('ssdlc_triage',{real:!ans.includes(0)})});
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;store.set('ssdlc-lang',lang);applyLang();track('ssdlc_lang',{lang})}));
+$('theme').addEventListener('click',()=>{
+ const r=document.documentElement;
+ const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+ r.dataset.theme=dark?'light':'dark';store.set('ssdlc-theme',r.dataset.theme);track('ssdlc_theme',{theme:r.dataset.theme});
+});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(P.some(p=>p.id===h)&&h!==cur){cur=h;hl=null;render()}});
+
+{const h=location.hash.slice(1);if(P.some(p=>p.id===h))cur=h}
+applyLang();
+}
+</script>
+</body>
+</html>
